@@ -1,1 +1,1 @@
-# rank-board
+# board
