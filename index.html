@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="Yeti" content="noindex,nofollow">
+<meta name="NaverBot" content="noindex,nofollow">
+<meta name="daumsa" content="noindex,nofollow">
+<meta name="bingbot" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Board</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--blue-soft:#e8efff;--green:#0f8a5f;--green-soft:#e3f5ec;--amber:#b45309;--amber-soft:#fdf1df;--red:#c2410c;--red-soft:#fdeae1;--gray-soft:#f1f2f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.meta{color:var(--sub);font-size:13px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.k{font-size:13px;color:var(--sub);margin-bottom:6px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.big small{font-size:14px;color:var(--sub);font-weight:500;margin-left:4px}
+.bar{height:8px;background:var(--gray-soft);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 12px}
+.tab{border:none;background:transparent;padding:8px 14px;border-radius:10px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer;font-family:inherit}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--line)}
+.tab .n{font-size:12px;font-weight:600;color:var(--sub);margin-left:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th{background:#fafbfc;color:var(--sub);font-weight:600;font-size:12.5px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.c,th.c{text-align:center}
+.r{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;font-size:13px}
+.r1{background:var(--green-soft);color:var(--green)}
+.r2{background:var(--blue-soft);color:var(--blue)}
+.r3{background:var(--gray-soft);color:#374151}
+.r0{color:#b6bac2;font-weight:500}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;background:var(--gray-soft);color:var(--sub);margin-left:6px;font-weight:600;vertical-align:1px}
+.tag.rg{background:var(--amber-soft);color:var(--amber)}
+.tag.wait{background:#eef2f7;color:#64748b}
+.tag.bad{background:var(--red-soft);color:var(--red)}
+.up{color:var(--green);font-size:12px;font-weight:700}.dn{color:var(--red);font-size:12px;font-weight:700}
+a{color:inherit;text-decoration:none}
+a.kw{font-weight:600}
+a.kw:hover,a.pt:hover{text-decoration:underline}
+.pt{color:var(--sub);font-size:12.5px;display:block;margin-top:2px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blogs td .nm{font-weight:600}
+.note{color:var(--sub);font-size:12.5px;margin:10px 2px}
+.search{width:100%;max-width:360px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:10px}
+.lock{max-width:380px;margin:120px auto;text-align:center}
+.lock input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:14px 0 8px;font-family:inherit}
+.lock button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;font-family:inherit}
+.scroll{overflow-x:auto;border-radius:14px}
+.empty{padding:28px;text-align:center;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:14px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:36px;margin-top:10px}
+.hist i{flex:1;background:#d7e2fb;border-radius:3px 3px 0 0;min-height:2px}
+</style>
+</head>
+<body>
+<div id="app"><div class="lock"><div class="meta">불러오는 중...</div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pass){
+  const e=await (await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'})).json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(e.salt),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},key,ub(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function lock(msg){
+  $('#app').innerHTML=`<div class="lock"><h1>잠긴 페이지</h1><div class="meta">${esc(msg||'받은 링크로 열거나 열쇠를 입력하세요.')}</div><input id="pw" type="password" placeholder="열쇠"><button id="go">열기</button></div>`;
+  $('#go').onclick=()=>{location.hash='k='+encodeURIComponent($('#pw').value);start();};
+}
+async function start(){
+  const m=location.hash.match(/k=([^&]+)/);
+  if(!m) return lock();
+  try{ window.D=await decrypt(decodeURIComponent(m[1])); render(); }catch(e){ lock('열쇠가 맞지 않습니다.'); }
+}
+window.addEventListener('hashchange',()=>{ if(!window.D) start(); });
+const S={blog:'all',tab:'rg',q:''};
+const NAME=id=>(D.blogs.find(b=>b.id===id)||{}).name||id;
+const best=k=>Math.min(k.wt??999,k.wb??999);
+function rk(v){ if(v==null) return '<span class="r r0">-</span>'; const c=v<=3?'r1':v<=10?'r2':'r3'; return `<span class="r ${c}">${v}위</span>`; }
+function delta(d){ if(!d) return ''; return d>0?` <span class="up">▲${d}</span>`:` <span class="dn">▼${-d}</span>`; }
+function kwRow(k){
+  const surl='https://m.search.naver.com/search.naver?query='+encodeURIComponent(k.q);
+  const purl=k.ln?`https://m.blog.naver.com/${k.b}/${k.ln}`:`https://m.blog.naver.com/${k.b}`;
+  const wait=!k.wc?'<span class="tag wait">화면 확인 대기</span>':'';
+  return `<tr><td><a class="kw" href="${surl}" target="_blank" rel="noopener noreferrer">${esc(k.q)}</a>${k.rg?`<span class="tag rg">${esc(k.rg)}</span>`:''}${wait}${k.pt?`<a class="pt" href="${purl}" target="_blank" rel="noopener noreferrer">${esc(k.pt)}</a>`:''}</td><td>${esc(NAME(k.b))}</td><td class="c">${k.wc?rk(k.wt):'<span class="r r0">-</span>'}</td><td class="c">${k.wc?rk(k.wb):'<span class="r r0">-</span>'}</td><td class="c">${rk(k.a)}${delta(k.ad)}</td><td class="c meta">${k.wc?esc(k.wc.slice(5).replace('-','/')):'-'}</td></tr>`;
+}
+function kwTable(list,emptyMsg){
+  if(!list.length) return `<div class="empty">${emptyMsg}</div>`;
+  return `<div class="scroll"><table><thead><tr><th>키워드 / 노출 글</th><th>블로그</th><th class="c">통합검색</th><th class="c">블로그탭</th><th class="c">API 순위</th><th class="c">화면 확인</th></tr></thead><tbody>${list.map(kwRow).join('')}</tbody></table></div>`;
+}
+function render(){
+  const q=D.quota, w=D.web;
+  const left=Math.max(0,q.daily-q.today), pct=Math.min(100,q.today/q.daily*100);
+  const inBlog=k=>S.blog==='all'||k.b===S.blog;
+  const K=D.keywords.filter(inBlog);
+  const top=k=>k.wc?best(k)<=10:(k.a!=null&&k.a<=10);
+  const sortTop=(a,b)=>(Math.min(best(a),a.wc?999:(a.a??999))-Math.min(best(b),b.wc?999:(b.a??999)))||((a.a??999)-(b.a??999));
+  const rg=K.filter(k=>k.rg&&top(k)).sort(sortTop);
+  const nr=K.filter(k=>!k.rg&&top(k)).sort(sortTop);
+  const ms=D.missing.filter(m=>S.blog==='all'||m.b===S.blog);
+  const msReal=ms.filter(m=>!(m.web>0));
+  const all=K.filter(k=>!S.q||k.q.includes(S.q)).sort((a,b)=>(Math.min(best(a),a.a??999))-(Math.min(best(b),b.a??999))).slice(0,300);
+  const hmax=Math.max(1,...q.history.map(h=>h[1]));
+  let body='';
+  if(S.tab==='rg') body=kwTable(rg,'지역명이 들어간 키워드 중 10위 안에 든 것이 아직 없습니다.')+`<p class="note">지역명이 들어간 태그 키워드 중 모바일 통합검색 또는 블로그탭에서 10위 안. 화면 확인 전인 키워드는 API 순위 10위 안이면 "화면 확인 대기"로 함께 보여줍니다.</p>`;
+  if(S.tab==='nr') body=kwTable(nr,'지역명 없는 키워드 중 10위 안에 든 것이 아직 없습니다.')+`<p class="note">지역명이 없는 태그 키워드 중 모바일 통합검색 또는 블로그탭에서 10위 안.</p>`;
+  if(S.tab==='ms') body=(ms.length?`<div class="scroll"><table><thead><tr><th>글 제목</th><th>블로그</th><th class="c">발행일</th><th class="c">판정</th></tr></thead><tbody>${ms.map(m=>`<tr><td><a class="kw" href="https://m.blog.naver.com/${m.b}/${m.ln}" target="_blank" rel="noopener noreferrer">${esc(m.t)}</a></td><td>${esc(NAME(m.b))}</td><td class="c meta">${esc(m.pub.slice(5).replace('-','/'))}</td><td class="c">${m.web>0?`<span class="tag">블로그탭 ${m.web}위로 확인됨</span>`:m.web===0?'<span class="tag bad">누락 의심</span>':'<span class="tag wait">API에서만 못 찾음</span>'}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">누락 의심 글이 없습니다.</div>`)+`<p class="note">글 제목으로 검색해도 API 100위 안에 없으면 후보로 잡고, 실제 모바일 블로그탭에서 제목으로 한 번 더 찾아 판정합니다. 발행 당일 글은 제외합니다.</p>`;
+  if(S.tab==='all') body=`<input class="search" id="sq" placeholder="키워드 검색" value="${esc(S.q)}">`+kwTable(all,'키워드가 없습니다.')+`<p class="note">최근 30일 글의 태그 키워드 전체(상위 300개만 표시). API 순위는 블로그 검색 API 정확도순 100위 안 기준입니다.</p>`;
+  $('#app').innerHTML=`<div class="wrap">
+  <h1>블로그 노출 현황</h1>
+  <div class="meta">${esc(D.updated)} 업데이트 · 모바일 네이버 기준 · 비교 기준일 ${esc(D.prevDate||'없음')}</div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card"><div class="k">오늘 API 사용량 (하루 한도 ${fmt(q.daily)}회)</div><div class="big">${fmt(left)}<small>회 남음</small></div><div class="bar"><i style="width:${pct.toFixed(2)}%"></i></div><div class="meta">오늘 ${fmt(q.today)}회 사용 · 이번 달 ${fmt(q.month)} / ${fmt(q.monthly)}회</div>${q.history.length<2?'':`<div class="hist">${q.history.map(h=>`<i title="${h[0]} ${fmt(h[1])}회" style="height:${Math.max(4,h[1]/hmax*100)}%"></i>`).join('')}</div>`}</div>
+    <div class="card"><div class="k">실제 화면 확인 (통합검색·블로그탭)</div><div class="big">${fmt(w.checkedToday)}<small>개 키워드 오늘 확인</small></div><div class="meta" style="margin-top:8px">누적 ${fmt(w.totalChecked)} / 전체 ${fmt(w.totalKeywords)}개 키워드 · 오늘 요청 ${fmt(w.requests)}회${w.stopped?` · <span style="color:var(--red)">중단: ${esc(w.stopped)}</span>`:''}</div><div class="meta" style="margin-top:6px">하루 최대 120개씩 순서대로 돌아가며 확인합니다.</div></div>
+    <div class="card"><div class="k">10위 안 키워드 (${S.blog==='all'?'전체':esc(NAME(S.blog))})</div><div class="big">${fmt(rg.length)}<small>지역</small> &nbsp;${fmt(nr.length)}<small>지역 없음</small></div><div class="meta" style="margin-top:8px">누락 의심 ${fmt(msReal.length)}건</div></div>
+  </div>
+  <div class="chips"><button class="chip ${S.blog==='all'?'on':''}" data-b="all">전체</button>${D.blogs.map(b=>`<button class="chip ${S.blog===b.id?'on':''}" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>
+  <div class="scroll"><table class="blogs"><thead><tr><th>블로그</th><th class="c">최근 30일 글</th><th class="c">마지막 글</th><th class="c">키워드</th><th class="c">지역 TOP10</th><th class="c">지역 없는 TOP10</th><th class="c">누락 의심</th></tr></thead><tbody>${D.blogs.filter(b=>S.blog==='all'||b.id===S.blog).map(b=>`<tr><td><a class="nm" href="https://m.blog.naver.com/${b.id}" target="_blank" rel="noopener noreferrer">${esc(b.name)}</a><div class="meta">${esc(b.id)}${b.rssFail?' <span class="tag bad">RSS 실패</span>':''}</div></td><td class="c">${b.posts}</td><td class="c meta">${b.last?esc(b.last.slice(5).replace('-','/')):'-'}</td><td class="c">${fmt(b.kw)}<div class="meta">화면확인 ${fmt(b.webChecked)}</div></td><td class="c">${b.rgTop}</td><td class="c">${b.nrTop}</td><td class="c">${b.miss?`<span class="tag bad">${b.miss}</span>`:'0'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="tabs">
+    <button class="tab ${S.tab==='rg'?'on':''}" data-t="rg">지역 키워드 TOP10<span class="n">${rg.length}</span></button>
+    <button class="tab ${S.tab==='nr'?'on':''}" data-t="nr">지역 없는 키워드 TOP10<span class="n">${nr.length}</span></button>
+    <button class="tab ${S.tab==='ms'?'on':''}" data-t="ms">누락 의심<span class="n">${msReal.length}</span></button>
+    <button class="tab ${S.tab==='all'?'on':''}" data-t="all">전체 키워드</button>
+  </div>
+  ${body}
+  <p class="note">통합검색 순위 = 모바일 통합검색 첫 화면의 콘텐츠(블로그·카페·웹문서) 중 몇 번째인지(광고 제외). 블로그탭 순위 = 모바일 블로그탭 순위(첫 화면 30개). 로그인하지 않은 상태로 결과 화면만 확인하며 글은 클릭하지 않습니다.</p>
+  </div>`;
+  document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{S.blog=e.dataset.b;render();});
+  document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{S.tab=e.dataset.t;render();});
+  const sq=$('#sq'); if(sq){ sq.oninput=()=>{S.q=sq.value.trim();const p=sq.selectionStart;render();const n=$('#sq');n.focus();n.setSelectionRange(p,p);}; }
+}
+start();
+</script>
+</body>
+</html>
