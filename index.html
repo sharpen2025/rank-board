@@ -189,7 +189,7 @@ function renderCo(){
   const t1=K.filter(k=>k.tier===1).sort(sorter);
   const t2all=K.filter(k=>k.tier===2).sort(sorter);
   const t2=t2all.filter(k=>k.st==='top'||k.st==='near'||(k.st==='wait'&&k.a&&k.a<=10));
-  const PST={ok:['노출 확인','good'],miss:['누락 의심','bad'],check:['확인 대기','mute'],new:['새 글','info']};
+  const PST={ok:['노출 확인','good'],miss:['누락 의심','bad'],check:['확인 대기','mute'],new:['반영 대기','info']};
   const rest=K.filter(k=>(S2.tier==='all'||String(k.tier)===S2.tier)&&(!S2.q||k.q.includes(S2.q))).sort(sorter);
   $('#app').innerHTML=`<div class="wrap">
   <div class="toolbar noprint">${mk?`<a class="btn" href="#k=${encodeURIComponent(mk)}">← 전체 보고</a>`:'<span></span>'}<button class="btn" onclick="window.print()">인쇄 / PDF 저장</button></div>
