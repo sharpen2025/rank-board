@@ -96,6 +96,7 @@ a.kw{font-weight:600}a.kw:hover,a.pt:hover{text-decoration:underline}
 .search{width:100%;max-width:320px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
 .fseg{display:inline-flex;gap:4px;margin-left:8px;flex-wrap:wrap}
 .fseg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+.sortbar{display:flex;align-items:center;gap:4px;margin-bottom:10px}
 .fseg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .lock{max-width:380px;margin:120px auto;text-align:center}
 .lock input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:14px 0 8px;font-family:inherit}
@@ -182,7 +183,8 @@ async function start(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',start);
-const S={per:'d',q:'',tier:'all'};
+const S={per:'d',q:'',tier:'all',sort:'exp'};
+const SORTS={exp:['노출순','10위 안 키워드가 많은 업체부터'],vis:['방문자순','방문자가 많은 업체부터'],miss:['누락 의심순','누락 의심 글이 많은 업체부터']};
 function setPer(p){ S.per=p; const h=params(); h.p=p; location.hash=Object.entries(h).map(([a,b])=>a+'='+encodeURIComponent(b)).join('&'); }
 function rk(v,checked){ if(!checked) return '<span class="rw">대기</span>'; if(!v) return '<span class="r r0">-</span>'; const c=v<=3?'r1':v<=10?'r2':'r3'; return `<span class="r ${c}">${v}위</span>`; }
 function chg(k){
@@ -233,6 +235,10 @@ function barChart(rows,key,col,label,opt={}){
 function renderAll(){
   const q=O.quota,w=O.web,P=S.per; const left=Math.max(0,q.daily-q.today),pct=Math.min(100,q.today/q.daily*100);
   const cnt={good:0,warn:0,bad:0}; O.blogs.forEach(b=>cnt[b.grade]++);
+  const visOf=b=>P==='d'?(b.info?.day??null):(P==='w'?b.wk:b.mo).vis.sum;
+  const expOf=b=>b.m.t1.top+b.m.t2.top;
+  const cmp={exp:(a,c)=>expOf(c)-expOf(a)||c.m.t1.top-a.m.t1.top||(visOf(c)??-1)-(visOf(a)??-1),vis:(a,c)=>(visOf(c)??-1)-(visOf(a)??-1)||expOf(c)-expOf(a),miss:(a,c)=>c.m.miss-a.m.miss||expOf(a)-expOf(c)};
+  const BL=[...O.blogs].sort(cmp[S.sort]||cmp.exp);
   const rowsFor=b=>{const m=b.m,pm=b.pm,I=b.info||{};
     if(P==='d') return `<span>1순위 지역+${esc(b.label)} 10위 안</span><span><b>${m.t1.top}</b> / ${m.t1.n}${dlt(m.t1.top,pm?.t1?.top,'어제와')}</span>
       <span>2순위 지역 없는 ${esc(b.label)} 10위 안</span><span><b>${m.t2.top}</b> / ${m.t2.n}${dlt(m.t2.top,pm?.t2?.top,'어제와')}</span>
@@ -256,11 +262,12 @@ function renderAll(){
       ${w.cooldown?`<div class="meta" style="color:var(--red);margin-top:6px">차단 신호가 있어 ${esc(w.cooldown.until.slice(5,16).replace('T',' '))}까지 화면 확인을 쉽니다.</div>`:''}</div>
     <div class="card"><div class="k">업체 상태</div><div class="big">${cnt.good}<small>양호</small> &nbsp;${cnt.warn}<small>주의</small> &nbsp;${cnt.bad}<small>점검 필요</small></div><div class="meta" style="margin-top:8px">누락 의심 글이 있거나 10위 밖으로 밀린 핵심 키워드가 있으면 주의로 표시합니다.</div></div>
   </div>
-  ${sec(1,'업체 한눈에 보기',O.blogs.length+'곳',`업체별 ${PER[P]} 핵심 숫자입니다. ${P==='d'?'':'순위 변화는 기간 안 첫 기록과 지금을 비교합니다.'}`,
-   `<div class="tbl"><table><thead><tr><th>업체</th><th class="c">상태</th><th class="c">1순위 10위 안</th><th class="c">2순위 10위 안</th><th class="c">누락 의심</th><th class="c">${P==='d'?'오늘 방문자':'방문자 합계'}</th><th class="c">${P==='d'?'최근 7일 글':'발행 글'}</th><th class="c noprint">바로가기</th></tr></thead><tbody>${O.blogs.map(b=>{const x=P==='w'?b.wk:P==='m'?b.mo:null;return `<tr><td><b>${esc(b.name)}</b><div class="meta">blog.naver.com/${esc(b.id)}</div></td><td class="c">${grade(b.grade)}</td><td class="c">${b.m.t1.top} / ${b.m.t1.n}${x?dlt(b.m.t1.top,x.t1from):dlt(b.m.t1.top,b.pm?.t1?.top)}</td><td class="c">${b.m.t2.top} / ${b.m.t2.n}${x?dlt(b.m.t2.top,x.t2from):dlt(b.m.t2.top,b.pm?.t2?.top)}</td><td class="c" style="${b.m.miss?'color:var(--red);font-weight:700':''}">${b.m.miss}</td><td class="c">${x?fmt(x.vis.sum):fmt(b.info?.day)}</td><td class="c">${x?fmt(x.posts):fmt(b.wk.posts)}</td><td class="c noprint"><a class="btn" href="${blogUrl(b.id)}" target="_blank" rel="noopener noreferrer">블로그 ↗</a></td></tr>`;}).join('')}</tbody></table></div>`)}
+  ${sec(1,'업체 한눈에 보기',O.blogs.length+'곳',`${SORTS[S.sort][1]} 정렬입니다. ${P==='d'?'':'순위 변화는 기간 안 첫 기록과 지금을 비교합니다.'} 관리 시작일은 블로그에 규칙적으로 글이 올라가기 시작한 날입니다.`,
+   `<div class="sortbar noprint"><span class="meta">정렬</span><span class="fseg">${Object.entries(SORTS).map(([k,v])=>`<button data-sort="${k}" class="${S.sort===k?'on':''}">${v[0]}</button>`).join('')}</span></div>
+   <div class="tbl"><table><thead><tr><th class="c">순위</th><th>업체</th><th class="c">상태</th><th class="c">관리 시작</th><th class="c">10위 안 합계</th><th class="c">1순위 10위 안</th><th class="c">2순위 10위 안</th><th class="c">${P==='d'?'오늘 방문자':'방문자 합계'}</th><th class="c">누락 의심</th><th class="c">${P==='d'?'최근 7일 글':'발행 글'}</th><th class="c noprint">바로가기</th></tr></thead><tbody>${BL.map((b,i)=>{const x=P==='w'?b.wk:P==='m'?b.mo:null;const st=b.start;return `<tr><td class="c"><b>${i+1}</b></td><td><b>${esc(b.name)}</b><div class="meta">blog.naver.com/${esc(b.id)}</div></td><td class="c">${grade(b.grade)}</td><td class="c" style="white-space:nowrap">${st?`${esc(st.date)}<div class="meta">${st.days}일째 · 글 ${fmt(st.posts)}개</div>`:'-'}</td><td class="c"><b>${b.m.t1.top+b.m.t2.top}</b></td><td class="c">${b.m.t1.top} / ${b.m.t1.n}${x?dlt(b.m.t1.top,x.t1from):dlt(b.m.t1.top,b.pm?.t1?.top)}</td><td class="c">${b.m.t2.top} / ${b.m.t2.n}${x?dlt(b.m.t2.top,x.t2from):dlt(b.m.t2.top,b.pm?.t2?.top)}</td><td class="c">${fmt(visOf(b))}</td><td class="c" style="${b.m.miss?'color:var(--red);font-weight:700':''}">${b.m.miss}</td><td class="c">${x?fmt(x.posts):fmt(b.wk.posts)}</td><td class="c noprint"><a class="btn" href="${blogUrl(b.id)}" target="_blank" rel="noopener noreferrer">블로그 ↗</a></td></tr>`;}).join('')}</tbody></table></div>`)}
   ${sec(2,'업체별 보고서',null,'"보고서 보기"를 누르면 그 업체만의 보고서가 열립니다. "업체 링크 복사"로 그 업체 보고서만 따로 공유할 수 있습니다(다른 업체 내용은 안 보임).',
-   `<div class="grid g2">${O.blogs.map(b=>`<div class="card co">
-    <div class="top"><div><div class="nm">${esc(b.name)}</div><div class="meta">blog.naver.com/${esc(b.id)}${b.rssFail?' · RSS 실패':''} · 오늘 마지막 확인 ${esc(b.m.lastAt||'-')}</div></div>${grade(b.grade)}</div>
+   `<div class="grid g2">${BL.map(b=>`<div class="card co">
+    <div class="top"><div><div class="nm">${esc(b.name)}</div><div class="meta">blog.naver.com/${esc(b.id)}${b.rssFail?' · RSS 실패':''}${b.start?` · 관리 시작 ${esc(b.start.date)} (${b.start.days}일째)`:''}</div></div>${grade(b.grade)}</div>
     <div class="rows">${rowsFor(b)}</div>
     <div class="line1">${esc(b.summary[0]||'')}</div>
     <div class="acts noprint"><a class="btn dark" href="#c=${b.fid}&k=${encodeURIComponent(b.ckey)}&p=${P}">보고서 보기</a>${blogBtn(b.id,'블로그')}<button class="btn" data-copy="${b.fid}|${b.ckey}">업체 링크 복사</button></div>
@@ -270,6 +277,7 @@ function renderAll(){
   <div class="foot">하루 ${w.schedule.length}번(${esc(w.schedule.join(', '))}) 나눠서 조금씩 확인합니다. 한 번에 최대 32개 키워드, 하루 최대 ${fmt(w.dailyMax)}개, 요청 사이 6~14초 쉬고 몇 개마다 더 길게 쉽니다. 로그인하지 않고 검색 결과 화면과 블로그 공개 정보만 읽으며 글은 클릭하지 않습니다.</div>
   </div>`;
   document.querySelectorAll('[data-per]').forEach(e=>e.onclick=()=>setPer(e.dataset.per));
+  document.querySelectorAll('[data-sort]').forEach(e=>e.onclick=()=>{S.sort=e.dataset.sort;const y=window.scrollY;renderAll();window.scrollTo(0,y);});
   document.querySelectorAll('[data-copy]').forEach(e=>e.onclick=async()=>{const [f,k]=e.dataset.copy.split('|');const u=location.origin+location.pathname+'#c='+f+'&k='+encodeURIComponent(k);try{await navigator.clipboard.writeText(u);e.textContent='복사됨';}catch(x){prompt('업체 링크',u);}});
 }
 
@@ -297,7 +305,7 @@ function coverCo(r,P){
   return `<div class="cover"><div class="row"><div><div class="brand">블로그 노출 ${PER[P]} 보고서</div><h1>${esc(r.name)}</h1>
     <div class="meta">${range} · 작성 ${esc(r.updated)} · 모바일 네이버 기준</div>
     <div class="url">${esc(I.blogName||'')}${I.nickName?' · '+esc(I.nickName):''}${I.blogDirectoryName?' · 주제 '+esc(I.blogDirectoryName):''}</div>
-    <div class="url printurl">${blogUrl(r.id)}</div></div>
+    ${r.start?`<div class="url">관리 시작 ${esc(r.start.date)} (${r.start.days}일째, 이후 글 ${fmt(r.start.posts)}개)${r.start.note?' · '+esc(r.start.note):''}</div>`:''}<div class="url printurl">${blogUrl(r.id)}</div></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">${grade(r.grade)}${blogBtn(r.id)}</div></div>
     <div class="facts"><div><span class="meta">전체 글</span><b>${fmt(I.postTotal)}개</b></div><div><span class="meta">이웃</span><b>${fmt(I.subscriberCount)}명</b></div><div><span class="meta">오늘 방문자${today?` (${esc(today.at)} 기준)`:''}</span><b>${fmt(today?.n)}명</b></div><div><span class="meta">누적 방문자</span><b>${fmt(I.totalVisitorCount)}명</b></div></div></div>`;
 }
