@@ -97,6 +97,7 @@ a.kw{font-weight:600}a.kw:hover,a.pt:hover{text-decoration:underline}
 .fseg{display:inline-flex;gap:4px;margin-left:8px;flex-wrap:wrap}
 .fseg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;font-family:inherit}
 .sortbar{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.noshow{display:none!important}
 .fseg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .lock{max-width:380px;margin:120px auto;text-align:center}
 .lock input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:14px 0 8px;font-family:inherit}
@@ -156,6 +157,7 @@ const mdt=a=>a?esc(String(a).slice(5,10).replace('-','/')+(String(a).length>10?'
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const GR={good:['양호','good'],warn:['주의','warn'],bad:['점검 필요','bad']};
 const PER={d:'일간',w:'주간',m:'월간'};
+const APIM=()=>((window.R||window.O||{}).mode==='api');
 async function decrypt(file,pass){
   const r=await fetch(file+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('nofile');
   const e=await r.json();
@@ -253,13 +255,13 @@ function renderAll(){
   $('#app').innerHTML=`<div class="wrap">
   <div class="toolbar noprint"><div class="seg">${Object.entries(PER).map(([k,v])=>`<button data-per="${k}" class="${P===k?'on':''}">${v}</button>`).join('')}</div><div class="grp"><button class="btn" onclick="window.print()">인쇄 / PDF 저장</button></div></div>
   <div class="cover"><div class="brand">블로그 노출 ${PER[P]} 보고</div><h1>전체 업체 현황</h1>
-    <div class="meta">${esc(O.updated)} 기준 · 모바일 네이버 화면 기준${P==='d'?` · 비교 ${esc(O.prevDate||'없음')}`:` · 최근 ${P==='w'?7:30}일`}</div>
-    <div class="facts"><div><span class="meta">관리 블로그</span><b>${O.blogs.length}곳</b></div><div><span class="meta">상태</span><b>양호 ${cnt.good} · 주의 ${cnt.warn} · 점검 ${cnt.bad}</b></div><div><span class="meta">오늘 화면 확인</span><b>${fmt(w.keywords)}개 키워드</b></div><div><span class="meta">API 남은 회수</span><b>${fmt(left)}회</b></div></div></div>
+    <div class="meta">${esc(O.updated)} 기준 · ${APIM()?'네이버 블로그 검색(공식 API) 기준':'모바일 네이버 화면 기준'}${P==='d'?` · 비교 ${esc(O.prevDate||'없음')}`:` · 최근 ${P==='w'?7:30}일`}</div>
+    <div class="facts"><div><span class="meta">관리 블로그</span><b>${O.blogs.length}곳</b></div><div><span class="meta">상태</span><b>양호 ${cnt.good} · 주의 ${cnt.warn} · 점검 ${cnt.bad}</b></div>${APIM()?`<div><span class="meta">오늘 확인 키워드</span><b>${fmt(O.apiKeywords)}개</b></div>`:`<div><span class="meta">오늘 화면 확인</span><b>${fmt(w.keywords)}개 키워드</b></div>`}<div><span class="meta">API 남은 회수</span><b>${fmt(left)}회</b></div></div></div>
   <div class="grid g3" style="margin-top:12px">
     <div class="card"><div class="k">API 남은 회수 (하루 ${fmt(q.daily)}회)</div><div class="big">${fmt(left)}<small>회 남음</small></div><div class="bar"><i style="width:${pct.toFixed(2)}%"></i></div><div class="meta">오늘 ${fmt(q.today)}회 사용 · 이번 달 ${fmt(q.month)} / ${fmt(q.monthly)}회</div></div>
-    <div class="card"><div class="k">오늘 실제 화면 확인</div><div class="big">${fmt(w.keywords)}<small>개 키워드</small></div><div class="meta">글 노출 확인 ${fmt(w.posts)}건 · 검색 요청 ${fmt(w.requests)}회 · 다음 확인 ${esc(w.next)}</div>
+    ${APIM()?`<div class="card"><div class="k">순위 확인 방식</div><div class="big">${fmt(O.apiKeywords)}<small>개 키워드</small></div><div class="meta">네이버 공식 검색 API로 하루 1번(${esc(O.apiAt||'05:30')}) 확인합니다. 이 컴퓨터에서 네이버 검색 화면을 열지 않습니다.</div></div>`:`<div class="card"><div class="k">오늘 실제 화면 확인</div><div class="big">${fmt(w.keywords)}<small>개 키워드</small></div><div class="meta">글 노출 확인 ${fmt(w.posts)}건 · 검색 요청 ${fmt(w.requests)}회 · 다음 확인 ${esc(w.next)}</div>
       <div class="sess noprint">${w.schedule.map(t=>`<span class="${w.sessions.some(s=>s.start.slice(0,2)===t.slice(0,2))?'done':''}">${t}</span>`).join('')}</div>
-      ${w.cooldown?`<div class="meta" style="color:var(--red);margin-top:6px">차단 신호가 있어 ${esc(w.cooldown.until.slice(5,16).replace('T',' '))}까지 화면 확인을 쉽니다.</div>`:''}</div>
+      ${w.cooldown?`<div class="meta" style="color:var(--red);margin-top:6px">차단 신호가 있어 ${esc(w.cooldown.until.slice(5,16).replace('T',' '))}까지 화면 확인을 쉽니다.</div>`:''}</div>`}
     <div class="card"><div class="k">업체 상태</div><div class="big">${cnt.good}<small>양호</small> &nbsp;${cnt.warn}<small>주의</small> &nbsp;${cnt.bad}<small>점검 필요</small></div><div class="meta" style="margin-top:8px">누락 의심 글이 있거나 10위 밖으로 밀린 핵심 키워드가 있으면 주의로 표시합니다.</div></div>
   </div>
   ${sec(1,'업체 한눈에 보기',O.blogs.length+'곳',`${SORTS[S.sort][1]} 정렬입니다. ${P==='d'?'':'순위 변화는 기간 안 첫 기록과 지금을 비교합니다.'} 관리 시작일은 블로그에 규칙적으로 글이 올라가기 시작한 날입니다.`,
@@ -273,8 +275,8 @@ function renderAll(){
     <div class="acts noprint"><a class="btn dark" href="#c=${b.fid}&k=${encodeURIComponent(b.ckey)}&p=${P}">보고서 보기</a>${blogBtn(b.id,'블로그')}<button class="btn" data-copy="${b.fid}|${b.ckey}">업체 링크 복사</button></div>
   </div>`).join('')}</div>`,'pagebreak')}
   ${P==='d'?sec(3,'오늘 주요 변화',null,'',O.highlights.length?`<div class="card">${O.highlights.map(h=>`<div class="hl"><span class="pill ${h.kind==='up'?'good':h.kind==='down'?'warn':'bad'}">${h.kind==='up'?'상승':h.kind==='down'?'하락':'누락'}</span><b>${esc(h.b)}</b><span>${esc(h.txt)}</span></div>`).join('')}</div>`:`<div class="empty">${O.prevDate?'어제와 비교해 크게 바뀐 키워드가 없습니다.':'비교할 어제 기록이 아직 없습니다.'}</div>`):''}
-  ${P==='d'?sec(4,'오늘 화면 확인 기록',null,'',w.sessions.length?`<div class="tbl"><table><thead><tr><th>시작</th><th>끝</th><th class="c">키워드</th><th class="c">글 확인</th><th class="c">검색 요청</th><th>결과</th></tr></thead><tbody>${w.sessions.map(s=>`<tr><td>${esc(s.start)}</td><td>${esc(s.end||'진행 중')}</td><td class="c">${s.keywords}</td><td class="c">${s.posts||0}</td><td class="c">${s.requests||0}</td><td>${s.stopped?`<span class="pill bad">중단</span> <span class="meta">${esc(s.stopped)}</span>`:'<span class="pill good">정상</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">오늘은 아직 화면 확인을 하지 않았습니다.</div>','noprint'):''}
-  <div class="foot">하루 ${w.schedule.length}번(${esc(w.schedule.join(', '))}) 나눠서 조금씩 확인합니다. 한 번에 최대 32개 키워드, 하루 최대 ${fmt(w.dailyMax)}개, 요청 사이 6~14초 쉬고 몇 개마다 더 길게 쉽니다. 로그인하지 않고 검색 결과 화면과 블로그 공개 정보만 읽으며 글은 클릭하지 않습니다.</div>
+  ${P==='d'&&!APIM()?sec(4,'오늘 화면 확인 기록',null,'',w.sessions.length?`<div class="tbl"><table><thead><tr><th>시작</th><th>끝</th><th class="c">키워드</th><th class="c">글 확인</th><th class="c">검색 요청</th><th>결과</th></tr></thead><tbody>${w.sessions.map(s=>`<tr><td>${esc(s.start)}</td><td>${esc(s.end||'진행 중')}</td><td class="c">${s.keywords}</td><td class="c">${s.posts||0}</td><td class="c">${s.requests||0}</td><td>${s.stopped?`<span class="pill bad">중단</span> <span class="meta">${esc(s.stopped)}</span>`:'<span class="pill good">정상</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">오늘은 아직 화면 확인을 하지 않았습니다.</div>','noprint'):''}
+  ${APIM()?`<div class="foot">순위와 글 노출은 네이버 공식 검색 API(블로그 검색 정확도순 100위 안)로 하루 1번 확인합니다. 검색 결과 화면은 열지 않고, 로그인하거나 글을 클릭하지 않습니다.</div>`:''}<div class="foot${APIM()?' noshow':''}">하루 ${w.schedule.length}번(${esc(w.schedule.join(', '))}) 나눠서 조금씩 확인합니다. 한 번에 최대 32개 키워드, 하루 최대 ${fmt(w.dailyMax)}개, 요청 사이 6~14초 쉬고 몇 개마다 더 길게 쉽니다. 로그인하지 않고 검색 결과 화면과 블로그 공개 정보만 읽으며 글은 클릭하지 않습니다.</div>
   </div>`;
   document.querySelectorAll('[data-per]').forEach(e=>e.onclick=()=>setPer(e.dataset.per));
   document.querySelectorAll('[data-sort]').forEach(e=>e.onclick=()=>{S.sort=e.dataset.sort;const y=window.scrollY;renderAll();window.scrollTo(0,y);});
@@ -285,11 +287,11 @@ function renderAll(){
 function kwRow(k,b){
   const surl='https://m.search.naver.com/search.naver?query='+encodeURIComponent(k.q);
   const purl=k.ln?`https://m.blog.naver.com/${b}/${k.ln}`:'';
-  return `<tr><td><a class="kw" href="${surl}" target="_blank" rel="noopener noreferrer">${esc(k.q)}</a>${k.kind==='focus'?'<span class="tag gen">조합</span>':''}${k.pt?`<a class="pt" href="${purl}" target="_blank" rel="noopener noreferrer">${esc(k.pt)}</a>`:''}</td><td class="c">${rk(k.wt,k.wc)}</td><td class="c">${rk(k.wb,k.wc)}</td><td class="c">${chg(k)}</td><td class="c">${k.a?`<span class="meta">${k.a}위</span>`:'<span class="r0">-</span>'}</td><td class="c meta">${k.docs!=null?fmt(k.docs):'-'}</td><td class="c meta">${k.wc?md(k.wc)+(k.wat?' '+esc(k.wat):''):'-'}</td></tr>`;
+  return `<tr><td><a class="kw" href="${surl}" target="_blank" rel="noopener noreferrer">${esc(k.q)}</a>${k.kind==='focus'?'<span class="tag gen">조합</span>':''}${k.pt?`<a class="pt" href="${purl}" target="_blank" rel="noopener noreferrer">${esc(k.pt)}</a>`:''}</td>${APIM()?`<td class="c">${rk(k.a,true)}</td><td class="c">${chg(k)}</td>`:`<td class="c">${rk(k.wt,k.wc)}</td><td class="c">${rk(k.wb,k.wc)}</td><td class="c">${chg(k)}</td><td class="c">${k.a?`<span class="meta">${k.a}위</span>`:'<span class="r0">-</span>'}</td>`}<td class="c meta">${k.docs!=null?fmt(k.docs):'-'}</td><td class="c meta">${k.wc?md(k.wc)+(k.wat?' '+esc(k.wat):''):'-'}</td></tr>`;
 }
 function kwTable(list,b,empty){
   if(!list.length) return `<div class="empty">${empty}</div>`;
-  return `<div class="tbl"><table><thead><tr><th>키워드 / 노출된 글</th><th class="c">통합검색</th><th class="c">블로그탭</th><th class="c">전 기록 대비</th><th class="c">API 순위</th><th class="c">블로그 문서 수</th><th class="c">확인</th></tr></thead><tbody>${list.map(k=>kwRow(k,b)).join('')}</tbody></table></div>`;
+  return `<div class="tbl"><table><thead><tr><th>키워드 / 노출된 글</th>${APIM()?'<th class="c">블로그 검색 순위</th><th class="c">전 기록 대비</th>':'<th class="c">통합검색</th><th class="c">블로그탭</th><th class="c">전 기록 대비</th><th class="c">API 순위</th>'}<th class="c">블로그 문서 수</th><th class="c">확인</th></tr></thead><tbody>${list.map(k=>kwRow(k,b)).join('')}</tbody></table></div>`;
 }
 const ORD={top:0,near:1,wait:2,out:3};
 const sorter=(a,b)=>(ORD[a.st]-ORD[b.st])||((a.st==='wait'?(a.a??999):(a.sb||999))-(b.st==='wait'?(b.a??999):(b.sb||999)))||((a.a??999)-(b.a??999));
@@ -330,7 +332,7 @@ function daily(r){
   ${r.advice?.length?`<div style="margin-top:12px">${adviceBox(r)}</div>`:''}
   ${sec(++n,`1순위 · 지역 + ${esc(r.label)} 키워드`,t1.length+'개',`매일 가장 먼저 확인하는 키워드입니다. 태그에 있는 것과, 글 주제에 업체 지역명${r.regions.length?'('+esc(r.regions.join(', '))+')':''}을 붙여 만든 "조합" 키워드를 함께 봅니다. "블로그 문서 수"는 그 검색어의 네이버 블로그 글 수(경쟁 정도)입니다.`,
     kwTable(t1,r.id,'지역명이 들어간 '+esc(r.label)+' 키워드가 아직 없습니다.')+(r.opps.length?`<div class="card" style="margin-top:12px"><div class="k">아직 이 블로그가 검색에 안 잡히는 지역+${esc(r.label)} 조합 (새 글 주제 후보)</div><div class="chipset">${r.opps.map(q=>`<span>${esc(q)}</span>`).join('')}</div></div>`:''))}
-  ${sec(++n,`2순위 · 지역 없는 ${esc(r.label)} 키워드`,`${t2.length} / ${t2all.length}개`,'10위 안이거나 근접(11~30위)한 키워드, 그리고 화면 확인 전이지만 API로 10위 안인 키워드만 보여줍니다.',kwTable(t2,r.id,'아직 10위 근처에 있는 키워드가 없습니다.'),'pagebreak')}
+  ${sec(++n,`2순위 · 지역 없는 ${esc(r.label)} 키워드`,`${t2.length} / ${t2all.length}개`,(APIM()?'10위 안이거나 근접(11~30위)한 키워드만 보여줍니다.':'10위 안이거나 근접(11~30위)한 키워드, 그리고 화면 확인 전이지만 API로 10위 안인 키워드만 보여줍니다.'),kwTable(t2,r.id,'아직 10위 근처에 있는 키워드가 없습니다.'),'pagebreak')}
   ${r.near?.length?sec(++n,'10위 바로 밖 키워드 (11~30위)',r.near.length+'개','조금만 보강하면 10위 안을 노려볼 수 있는 키워드입니다.',`<div class="tbl"><table><thead><tr><th>키워드</th><th>노출된 글</th><th class="c">현재 순위</th><th class="c">구분</th></tr></thead><tbody>${r.near.map(k=>`<tr><td><b>${esc(k.q)}</b></td><td class="meta">${esc(k.pt||'-')}</td><td class="c">${rk(k.sb,true)}</td><td class="c meta">${k.tier===1?'1순위':'2순위'}</td></tr>`).join('')}</tbody></table></div>`):''}
   ${sec(++n,'글별 노출 점검',r.posts.length+'개','글 제목으로 검색해 이 글이 나오는지 봅니다. API에서 못 찾으면 실제 모바일 블로그탭에서 제목으로 다시 찾아 판정합니다. 발행 후 하루가 안 된 글은 "반영 대기"입니다.',postTable(r.posts,r),'pagebreak')}
   ${sec(++n,'발행 패턴 (최근 14일)',null,`하루 평균 ${pt.perDay??'-'}개 · 주요 발행 시각 ${(pt.topTimes||[]).map(([t,c])=>esc(t)+' '+c+'회').join(', ')||'-'} · 공감 ${fmt(pt.likes)} · 댓글 ${fmt(pt.cmts)}`,
@@ -362,10 +364,10 @@ function periodView(r,P){
     ${kpi('반응 (이 기간 글)',fmt(x.likes),'공감',`댓글 ${fmt(x.cmts)}개 · 글당 사진 ${x.avgImg??'-'}장`)}
   </div>
   ${r.advice?.length?`<div style="margin-top:12px">${adviceBox(r,'다음 '+(P==='w'?'주':'달')+' 점검 포인트')}</div>`:''}
-  ${sec(++n,'순위 추이',null,'날짜별로 실제 화면에서 10위 안에 든 키워드 수입니다.',lineChart(x.rows,[{key:'t1',col:'#2457d6',label:'1순위 10위 안'},{key:'t2',col:'#0d7a55',label:'2순위 10위 안'}],{empty:'순위 그래프는 기록이 이틀 이상 쌓이면 보입니다.'}))}
+  ${sec(++n,'순위 추이',null,APIM()?'날짜별로 10위 안에 든 키워드 수입니다. 12/16까지는 검색 화면 기준, 12/17부터는 공식 API 기준입니다.':'날짜별로 실제 화면에서 10위 안에 든 키워드 수입니다.',lineChart(x.rows,[{key:'t1',col:'#2457d6',label:'1순위 10위 안'},{key:'t2',col:'#0d7a55',label:'2순위 10위 안'}],{empty:'순위 그래프는 기록이 이틀 이상 쌓이면 보입니다.'}))}
   ${sec(++n,'발행과 방문자',null,'',`<div class="two">${barChart(x.rows,'posts','#9db4ea','일자별 발행 글',{W:460})}${barChart(x.rows,'vis','#86d0ae','일자별 방문자',{W:460,empty:'방문자 기록은 2026-12-16부터 쌓입니다.'})}</div>`)}
   ${x.weeks&&x.weeks.length?sec(++n,'주차별 정리',null,'최근 날짜부터 7일씩 묶었습니다.',`<div class="tbl"><table><thead><tr><th>기간</th><th class="c">발행 글</th><th class="c">1순위 10위 안</th><th class="c">2순위 10위 안</th><th class="c">방문자</th></tr></thead><tbody>${x.weeks.map(w=>`<tr><td>${md(w.from)} ~ ${md(w.to)}</td><td class="c">${fmt(w.posts)}</td><td class="c">${w.t1??'-'}</td><td class="c">${w.t2??'-'}</td><td class="c">${w.vis!=null?fmt(w.vis)+` <span class="meta">(${w.visDays}일)</span>`:'-'}</td></tr>`).join('')}</tbody></table></div>`):''}
-  ${sec(++n,'키워드 변화',null,`기간 안에 두 번 이상 화면 확인한 키워드는 첫 기록과 지금을 비교하고, 이 기간에 처음 화면 확인한 키워드는 따로 모았습니다.`,`<div class="two"><div class="card"><div class="k">새로 10위 안 (${x.entered.length}개)</div>${enteredL}</div><div class="card"><div class="k">10위 밖으로 밀림 (${x.left.length}개)</div>${leftL}</div></div>`+(x.firstTop&&x.firstTop.length?`<div class="card" style="margin-top:12px"><div class="k">이 기간에 처음 확인해 10위 안으로 나온 키워드 (${x.firstTop.length}개)</div><div class="chipset">${x.firstTop.slice(0,40).map(k=>`<span>${esc(k.q)} <b>${k.to}위</b></span>`).join('')}${x.firstTop.length>40?`<span>외 ${x.firstTop.length-40}개</span>`:''}</div></div>`:''))}
+  ${sec(++n,'키워드 변화',null,(APIM()?'기간 안 첫 기록과 지금을 비교합니다.':`기간 안에 두 번 이상 화면 확인한 키워드는 첫 기록과 지금을 비교하고, 이 기간에 처음 화면 확인한 키워드는 따로 모았습니다.`),`<div class="two"><div class="card"><div class="k">새로 10위 안 (${x.entered.length}개)</div>${enteredL}</div><div class="card"><div class="k">10위 밖으로 밀림 (${x.left.length}개)</div>${leftL}</div></div>`+(x.firstTop&&x.firstTop.length?`<div class="card" style="margin-top:12px"><div class="k">이 기간에 처음 확인해 10위 안으로 나온 키워드 (${x.firstTop.length}개)</div><div class="chipset">${x.firstTop.slice(0,40).map(k=>`<span>${esc(k.q)} <b>${k.to}위</b></span>`).join('')}${x.firstTop.length>40?`<span>외 ${x.firstTop.length-40}개</span>`:''}</div></div>`:''))}
   ${sec(++n,'효자 글',x.best.length+'개','이 기간에 쓴 글 중 10위 안 키워드를 가장 많이 가져온 글입니다.',x.best.length?`<div class="tbl"><table><thead><tr><th class="c">발행</th><th>제목</th><th class="c">10위 안 키워드</th></tr></thead><tbody>${x.best.map(p=>`<tr><td class="c meta">${md(p.pub)}</td><td><a class="kw" href="https://m.blog.naver.com/${esc(r.id)}/${esc(p.ln)}" target="_blank" rel="noopener noreferrer">${esc(p.t)}</a><div class="kwl">${p.kw.map(k=>esc(k.q)+' '+k.sb+'위').join(', ')}</div></td><td class="c"><b>${p.kwN}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">아직 10위 안 키워드를 가져온 글이 확인되지 않았습니다.</div>')}
   ${sec(++n,'이 기간 발행 글',x.postRows.length+'개','',postTable(x.postRows,r))}
   ${x.rows.some(rw=>rw.t1!=null)?sec(++n,'일자별 기록',null,'',`<div class="tbl"><table><thead><tr><th>날짜</th><th class="c">1순위 10위 안</th><th class="c">2순위 10위 안</th><th class="c">누락 의심</th><th class="c">발행 글</th><th class="c">방문자</th></tr></thead><tbody>${[...x.rows].reverse().filter(w=>w.t1!=null||w.vis!=null).map(w=>`<tr><td>${esc(w.d)}</td><td class="c">${w.t1??'-'}</td><td class="c">${w.t2??'-'}</td><td class="c">${w.miss??'-'}</td><td class="c">${w.posts??'-'}</td><td class="c">${fmt(w.vis)}</td></tr>`).join('')}</tbody></table></div>`):''}`;
@@ -377,7 +379,7 @@ function renderCo(){
   <div class="toolbar noprint"><div class="grp">${mk?`<a class="btn" href="#k=${encodeURIComponent(mk)}&p=${P}">← 전체 보고</a>`:''}<div class="seg">${Object.entries(PER).map(([k,v])=>`<button data-per="${k}" class="${P===k?'on':''}">${v}</button>`).join('')}</div></div><div class="grp"><button class="btn dark" onclick="window.print()">${PER[P]} 보고서 PDF 저장</button></div></div>
   ${coverCo(r,P)}
   ${P==='d'?daily(r):periodView(r,P)}
-  <div class="foot">통합검색 = 모바일 통합검색 첫 화면 콘텐츠(블로그·카페·웹문서) 중 몇 번째인지(광고 제외). 블로그탭 = 모바일 블로그탭 순위(첫 화면 30개). "대기"는 아직 실제 화면으로 확인하지 않은 키워드이며 API 순위(블로그 검색 정확도순 100위 안)를 참고로 보여줍니다. 방문자·이웃·공감·댓글은 블로그에 공개된 숫자입니다. 네이버에 로그인하지 않고, 검색 결과와 공개 정보만 읽습니다.</div>
+  ${APIM()?`<div class="foot">블로그 검색 순위 = 네이버 공식 검색 API의 블로그 검색 정확도순 순위(100위 안, 모바일 블로그탭과 비슷하지만 똑같지는 않음). 누락 의심 = 발행 24시간이 지났는데 글 제목으로 검색해도 나오지 않는 글. 방문자·이웃·공감·댓글은 블로그에 공개된 숫자입니다. 네이버에 로그인하지 않고, 검색 화면을 열지 않습니다.</div>`:''}  <div class="foot${APIM()?' noshow':''}">통합검색 = 모바일 통합검색 첫 화면 콘텐츠(블로그·카페·웹문서) 중 몇 번째인지(광고 제외). 블로그탭 = 모바일 블로그탭 순위(첫 화면 30개). "대기"는 아직 실제 화면으로 확인하지 않은 키워드이며 API 순위(블로그 검색 정확도순 100위 안)를 참고로 보여줍니다. 방문자·이웃·공감·댓글은 블로그에 공개된 숫자입니다. 네이버에 로그인하지 않고, 검색 결과와 공개 정보만 읽습니다.</div>
   </div>`;
   document.querySelectorAll('[data-per]').forEach(e=>e.onclick=()=>setPer(e.dataset.per));
   const sq=$('#sq'); if(sq){ sq.oninput=()=>{S.q=sq.value.trim();const p=sq.selectionStart;const y=window.scrollY;renderCo();window.scrollTo(0,y);const n=$('#sq');n.focus();n.setSelectionRange(p,p);}; }
